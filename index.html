@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600">
+<title>CS Monitor DigAI — Apresentação Executiva</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --purple:    #5B4FD9;
+  --purple2:   #7C6FE5;
+  --purple3:   #A89EF7;
+  --blue:      #3B82F6;
+  --teal:      #06B6D4;
+  --teal2:     #22D3EE;
+  --green:     #10B981;
+  --orange:    #F59E0B;
+  --red:       #EF4444;
+  --ink:       #0F172A;
+  --ink2:      #1E293B;
+  --slate:     #475569;
+  --muted:     #94A3B8;
+  --light:     #E2E8F0;
+  --bg:        #F8F7FF;
+  --white:     #FFFFFF;
+  --card-sh:   0 2px 16px rgba(91,79,217,.08), 0 1px 4px rgba(0,0,0,.04);
+  --card-sh2:  0 8px 32px rgba(91,79,217,.14), 0 2px 8px rgba(0,0,0,.06);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:200;
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 10px 40px;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(91,79,217,.1);
+  box-shadow: 0 1px 12px rgba(0,0,0,.06);
+}
+.nav-logo {
+  font-size:15px; font-weight:800; color:var(--ink);
+  display:flex; align-items:center; gap:8px;
+}
+.nav-logo span { color:var(--purple); }
+.nav-tabs { display:flex; gap:6px; }
+.tab-btn {
+  padding: 8px 22px; border-radius: 100px; font-size:13px; font-weight:600;
+  cursor:pointer; transition:all .2s; border:none; background:transparent; color:var(--slate);
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--purple), var(--purple2));
+  color: #fff; box-shadow: 0 4px 12px rgba(91,79,217,.3);
+}
+.tab-btn:hover:not(.active) { background: rgba(91,79,217,.08); color:var(--purple); }
+.nav-info { font-size:11px; color:var(--muted); font-weight:500; }
+
+/* ── Slide shell ── */
+.slide { display:none; min-height:100vh; padding-top:62px; }
+.slide.active { display:block; }
+
+/* ══════════════════════════════════════
+   SLIDE 1
+══════════════════════════════════════ */
+#slide1 {
+  background: linear-gradient(160deg, #FAFAFF 0%, #F0EEFF 40%, #EBF4FF 100%);
+}
+
+/* Hero header */
+.s1-header {
+  display:flex; align-items:flex-start; justify-content:space-between;
+  padding: 40px 60px 0;
+}
+.s1-title-block { max-width:520px; }
+.s1-eyebrow {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 14px; border-radius:100px; font-size:11px; font-weight:700;
+  letter-spacing:.8px; text-transform:uppercase;
+  background: rgba(91,79,217,.08); color:var(--purple);
+  border: 1px solid rgba(91,79,217,.2); margin-bottom:14px;
+}
+.s1-h1 {
+  font-size:36px; font-weight:900; line-height:1.1; letter-spacing:-.8px; color:var(--ink);
+}
+.s1-h1 em {
+  font-style:normal;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--teal) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.s1-sub { font-size:14px; color:var(--slate); margin-top:10px; line-height:1.6; }
+
+/* KPI row */
+.kpi-strip {
+  display:flex; gap:0; margin-right:0;
+  background: var(--white); border-radius:16px;
+  box-shadow: var(--card-sh2); overflow:hidden;
+}
+.kpi-item {
+  padding:18px 28px; border-right:1px solid var(--light);
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  min-width:110px;
+}
+.kpi-item:last-child { border-right:none; }
+.kpi-val { font-size:28px; font-weight:900; letter-spacing:-1px; }
+.kpi-lbl { font-size:9px; color:var(--muted); font-weight:600; margin-top:3px; line-height:1.3; text-transform:uppercase; letter-spacing:.5px; }
+
+/* Network diagram */
+.network-wrap {
+  position:relative; margin:30px 40px 0;
+  height:520px;
+}
+.network-wrap svg {
+  width:100%; height:100%;
+  overflow:visible;
+}
+
+/* Workflow node cards (HTML overlay on SVG) */
+.node-card {
+  position:absolute; transform:translate(-50%,-50%);
+  background:var(--white); border-radius:14px;
+  box-shadow: var(--card-sh2);
+  padding:14px 18px;
+  min-width:155px; max-width:175px;
+  border: 1.5px solid transparent;
+  transition: transform .2s, box-shadow .2s;
+  cursor:default;
+  text-align:center;
+}
+.node-card:hover {
+  transform:translate(-50%,-54%);
+  box-shadow: 0 12px 40px rgba(91,79,217,.18);
+}
+.node-card.inactive { opacity:.45; filter:grayscale(.6); }
+
+.nc-icon { font-size:26px; margin-bottom:6px; }
+.nc-label {
+  font-size:11px; font-weight:800; color:var(--ink); line-height:1.2;
+  margin-bottom:4px;
+}
+.nc-desc { font-size:9px; color:var(--slate); line-height:1.4; }
+.nc-badge {
+  display:inline-flex; align-items:center; gap:3px;
+  margin-top:8px; padding:2px 8px; border-radius:100px;
+  font-size:8px; font-weight:700; text-transform:uppercase; letter-spacing:.4px;
+}
+.nc-badge.on  { background:rgba(16,185,129,.1); color:#059669; border:1px solid rgba(16,185,129,.25); }
+.nc-badge.off { background:rgba(148,163,184,.1); color:var(--muted); border:1px solid var(--light); }
+
+/* Central orb */
+.center-orb {
+  position:absolute; transform:translate(-50%,-50%);
+  width:180px; height:180px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; z-index:10;
+}
+.orb-circle {
+  position:absolute; inset:0; border-radius:50%;
+  background: radial-gradient(circle at 35% 35%, #7C6FE5 0%, #5B4FD9 50%, #3B3A9E 100%);
+  box-shadow:
+    0 0 0 16px rgba(91,79,217,.08),
+    0 0 0 32px rgba(91,79,217,.04),
+    0 0 60px rgba(91,79,217,.25),
+    0 20px 60px rgba(91,79,217,.3);
+}
+.orb-text { position:relative; z-index:2; }
+.orb-title { font-size:16px; font-weight:900; color:#fff; letter-spacing:-.3px; }
+.orb-sub { font-size:9px; color:rgba(255,255,255,.7); margin-top:3px; font-weight:500; }
+.orb-num { font-size:28px; font-weight:900; color:#fff; margin-top:4px; }
+.orb-numlbl { font-size:8px; color:rgba(255,255,255,.6); text-transform:uppercase; letter-spacing:.5px; }
+
+/* Output chips (right side) */
+.output-chip {
+  position:absolute; transform:translateY(-50%);
+  background:var(--white); border-radius:10px;
+  box-shadow: var(--card-sh);
+  padding:10px 16px;
+  display:flex; align-items:center; gap:10px;
+  border-left: 4px solid var(--color, var(--purple));
+  min-width:190px;
+  transition: transform .2s;
+}
+.output-chip:hover { transform:translateY(-54%); }
+.oc-icon { font-size:20px; }
+.oc-title { font-size:11px; font-weight:700; color:var(--ink); }
+.oc-sub { font-size:9px; color:var(--muted); margin-top:1px; }
+
+/* Trigger chips (left side) */
+.trigger-chip {
+  position:absolute; transform:translateY(-50%);
+  background:var(--white); border-radius:10px;
+  box-shadow: var(--card-sh);
+  padding:10px 14px;
+  display:flex; align-items:center; gap:8px;
+  border-right: 4px solid rgba(91,79,217,.3);
+  min-width:155px;
+  transition: transform .2s;
+}
+.tc-icon { font-size:18px; }
+.tc-label { font-size:10px; font-weight:700; color:var(--ink); }
+.tc-time  { font-size:9px; color:var(--muted); margin-top:1px; }
+
+/* Legend */
+.s1-legend {
+  display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  padding:16px 60px;
+  border-top:1px solid rgba(91,79,217,.08);
+  background: rgba(255,255,255,.7);
+}
+.leg-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--slate); }
+.leg-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.leg-line { width:20px; height:2px; border-radius:2px; flex-shrink:0; }
+
+/* ══════════════════════════════════════
+   SLIDE 2
+══════════════════════════════════════ */
+#slide2 {
+  background: linear-gradient(160deg, #FAFAFF 0%, #F0EEFF 40%, #EBF4FF 100%);
+}
+
+.s2-wrap { padding:30px 50px 40px; }
+.s2-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:28px;
+}
+.s2-h1 { font-size:28px; font-weight:900; letter-spacing:-.5px; }
+.s2-h1 em {
+  font-style:normal;
+  background: linear-gradient(135deg, var(--purple) 0%, var(--teal) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.s2-sub { font-size:13px; color:var(--slate); margin-top:4px; }
+
+/* Main grid */
+.s2-grid { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:16px; }
+.s2-grid .span2 { grid-column: span 2; }
+.s2-grid .span3 { grid-column: span 3; }
+
+/* Info card */
+.info-card {
+  background: var(--white); border-radius:16px;
+  box-shadow: var(--card-sh); border:1px solid rgba(91,79,217,.08);
+  padding:20px 22px; position:relative; overflow:hidden;
+}
+.info-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background: var(--top-color, linear-gradient(90deg, var(--purple), var(--purple2)));
+}
+.ic-header {
+  display:flex; align-items:center; gap:10px; margin-bottom:14px;
+}
+.ic-icon-wrap {
+  width:38px; height:38px; border-radius:10px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:20px;
+  background: var(--icon-bg, rgba(91,79,217,.08));
+}
+.ic-title { font-size:14px; font-weight:800; color:var(--ink); }
+.ic-sub   { font-size:10px; color:var(--muted); margin-top:2px; }
+
+/* Pipeline steps */
+.pipeline-row {
+  display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:14px;
+}
+.ps {
+  padding:4px 10px; background:rgba(91,79,217,.06); border:1px solid rgba(91,79,217,.12);
+  border-radius:6px; font-size:9px; font-weight:600; color:var(--purple); white-space:nowrap;
+}
+.ps-arr { color:var(--purple3); font-size:10px; }
+
+/* Formula table */
+.formula-table { width:100%; border-collapse:collapse; margin-top:4px; }
+.formula-table tr { border-bottom:1px solid rgba(226,232,240,.8); }
+.formula-table tr:last-child { border-bottom:none; }
+.formula-table td { padding:6px 8px; font-size:11px; }
+.formula-table td:first-child { color:var(--slate); }
+.formula-table td:last-child { text-align:right; font-weight:700; color:var(--purple); }
+.formula-table .mem-row td { color:rgba(91,79,217,.6); font-style:italic; }
+.formula-table .total-row td { color:var(--ink); font-weight:800; font-size:12px; border-top: 2px solid rgba(91,79,217,.15); }
+
+/* Score pills */
+.score-row { display:flex; gap:8px; margin-top:12px; }
+.score-pill {
+  flex:1; padding:10px; border-radius:10px; text-align:center;
+  border:1.5px solid transparent;
+}
+.sp-num { font-size:20px; font-weight:900; }
+.sp-lbl { font-size:9px; font-weight:600; margin-top:2px; text-transform:uppercase; letter-spacing:.5px; }
+
+/* Detail rows */
+.d-row { display:flex; gap:8px; align-items:flex-start; margin-bottom:9px; font-size:11px; }
+.d-row .d-ico { font-size:13px; flex-shrink:0; margin-top:1px; }
+.d-row .d-txt { color:var(--slate); line-height:1.5; }
+.d-row .d-txt strong { color:var(--ink); }
+
+/* Memory table */
+.mem-tbl { width:100%; border-collapse:collapse; margin-top:6px; font-size:10px; }
+.mem-tbl th { text-align:left; padding:6px 10px; background:rgba(91,79,217,.04); color:var(--purple); font-weight:700; font-size:9px; text-transform:uppercase; letter-spacing:.5px; }
+.mem-tbl td { padding:7px 10px; border-top:1px solid rgba(226,232,240,.7); color:var(--slate); vertical-align:top; line-height:1.4; }
+.mem-tbl td:first-child { font-family:monospace; font-size:9px; font-weight:700; color:var(--purple); white-space:nowrap; }
+
+/* Status indicator */
+.status-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:4px; }
+.dot-on  { background:var(--green); box-shadow:0 0 6px rgba(16,185,129,.5); }
+.dot-off { background:var(--muted); }
+
+/* Inactive card strip */
+.inactive-strip {
+  background: var(--white); border-radius:16px;
+  box-shadow: var(--card-sh); border:1px solid var(--light);
+  padding:18px 22px; opacity:.7;
+}
+.inactive-strip::before {
+  content:''; display:block; height:3px; border-radius:2px;
+  background:linear-gradient(90deg,var(--light),var(--muted)); margin-bottom:14px;
+  border-radius:3px 3px 0 0; margin:-18px -22px 14px; width:calc(100% + 44px);
+}
+.ia-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.ia-title { font-size:12px; font-weight:800; color:var(--ink); margin-bottom:8px; }
+
+/* Current snapshot */
+.snapshot-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:10px; }
+.snap-item {
+  padding:12px; border-radius:10px; text-align:center;
+  border:1px solid transparent;
+}
+.snap-num { font-size:26px; font-weight:900; }
+.snap-lbl { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-top:3px; }
+
+/* ══════════════════════════════════════
+   SLIDE 3 — DESCRITIVO
+══════════════════════════════════════ */
+#slide3 {
+  background: linear-gradient(160deg, #FAFAFF 0%, #F0EEFF 40%, #EBF4FF 100%);
+  min-height:100vh;
+}
+
+.s3-wrap { padding: 30px 52px 52px; }
+
+.s3-header {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  margin-bottom:32px; padding-bottom:20px;
+  border-bottom: 1px solid rgba(91,79,217,.1);
+}
+.s3-h1 { font-size:30px; font-weight:900; letter-spacing:-.6px; color:var(--ink); }
+.s3-h1 em {
+  font-style:normal;
+  background:linear-gradient(135deg,var(--purple),var(--teal));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.s3-sub { font-size:13px; color:var(--muted); margin-top:5px; }
+
+/* Two-column masonry-like grid */
+.s3-grid {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap:20px;
+  align-items:start;
+}
+.s3-grid .wf-full { grid-column: span 2; }
+
+/* Workflow narrative card */
+.wf-desc-card {
+  background: var(--white);
+  border-radius:18px;
+  box-shadow: var(--card-sh2);
+  overflow:hidden;
+  border:1px solid rgba(91,79,217,.07);
+  transition: transform .2s, box-shadow .2s;
+}
+.wf-desc-card:hover {
+  transform:translateY(-3px);
+  box-shadow: 0 16px 48px rgba(91,79,217,.14);
+}
+.wf-desc-card.inactive-card {
+  opacity:.72;
+  box-shadow: var(--card-sh);
+}
+
+/* Card top banner */
+.wf-banner {
+  padding:20px 24px 16px;
+  background:var(--banner-bg, rgba(91,79,217,.05));
+  border-bottom:1px solid rgba(91,79,217,.07);
+  display:flex; align-items:center; gap:14px;
+}
+.wf-banner-icon {
+  width:48px; height:48px; border-radius:14px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px;
+  background:var(--icon-bg, rgba(91,79,217,.1));
+  box-shadow:0 4px 12px var(--icon-sh, rgba(91,79,217,.2));
+}
+.wf-banner-text { flex:1; }
+.wf-banner-name  { font-size:16px; font-weight:900; color:var(--ink); letter-spacing:-.3px; }
+.wf-banner-tagline { font-size:12px; color:var(--slate); margin-top:3px; line-height:1.4; }
+.wf-banner-badges { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+.wf-badge {
+  padding:3px 10px; border-radius:100px; font-size:9px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.5px;
+}
+.wf-badge.on   { background:rgba(16,185,129,.1); color:#059669; border:1px solid rgba(16,185,129,.25); }
+.wf-badge.off  { background:rgba(148,163,184,.1); color:var(--muted); border:1px solid var(--light); }
+.wf-badge.info { background:rgba(91,79,217,.08); color:var(--purple); border:1px solid rgba(91,79,217,.2); }
+
+/* Card body */
+.wf-body { padding:20px 24px 22px; }
+
+/* Narrative text */
+.wf-narrative {
+  font-size:13px; color:var(--slate); line-height:1.75;
+  margin-bottom:18px; border-left:3px solid var(--accent, var(--purple));
+  padding-left:14px;
+}
+.wf-narrative strong { color:var(--ink); font-weight:700; }
+.wf-narrative em { font-style:normal; color:var(--accent, var(--purple)); font-weight:600; }
+
+/* Section title */
+.wf-section-title {
+  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  color:var(--muted); margin-bottom:10px; display:flex; align-items:center; gap:6px;
+}
+.wf-section-title::after { content:''; flex:1; height:1px; background:var(--light); }
+
+/* Calc bars */
+.calc-row {
+  display:flex; align-items:center; gap:10px; margin-bottom:9px;
+}
+.calc-label { font-size:11px; color:var(--slate); width:200px; flex-shrink:0; line-height:1.3; }
+.calc-label strong { color:var(--ink); font-weight:700; display:block; }
+.calc-bar-wrap { flex:1; height:22px; background:rgba(91,79,217,.06); border-radius:6px; overflow:hidden; }
+.calc-fill {
+  height:100%; border-radius:6px; width:0;
+  transition:width .8s cubic-bezier(.4,0,.2,1);
+  display:flex; align-items:center; justify-content:flex-end; padding-right:8px;
+  background:var(--fill-color, linear-gradient(90deg,var(--purple),var(--purple2)));
+}
+.calc-pts { font-size:10px; font-weight:800; color:rgba(255,255,255,.9); white-space:nowrap; }
+.calc-total {
+  margin-top:12px; padding:10px 14px; border-radius:10px;
+  background:linear-gradient(135deg,rgba(91,79,217,.08),rgba(6,182,212,.05));
+  border:1px solid rgba(91,79,217,.15);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.calc-total-label { font-size:12px; font-weight:700; color:var(--ink); }
+.calc-total-val   { font-size:18px; font-weight:900; color:var(--purple); }
+
+/* Step flow */
+.step-flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:2px; }
+.step-pill {
+  padding:5px 12px; border-radius:8px; font-size:10px; font-weight:600;
+  background:rgba(91,79,217,.06); border:1px solid rgba(91,79,217,.12); color:var(--purple);
+  display:flex; align-items:center; gap:4px;
+}
+.step-pill.out { background:rgba(16,185,129,.06); border-color:rgba(16,185,129,.2); color:#059669; }
+.step-arr { color:var(--purple3); font-size:11px; }
+
+/* Inactive note */
+.inactive-note {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; border-radius:8px;
+  background:rgba(148,163,184,.06); border:1px solid var(--light);
+  font-size:11px; color:var(--muted); margin-top:14px;
+}
+
+/* Divider */
+.s3-divider {
+  grid-column:span 2;
+  display:flex; align-items:center; gap:14px;
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:1px; color:var(--muted);
+}
+.s3-divider::before, .s3-divider::after {
+  content:''; flex:1; height:1px; background:rgba(91,79,217,.1);
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <div class="nav-logo">🤖 <span>CS Monitor</span> · DigAI</div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSlide(1)">① Fluxograma do Sistema</button>
+    <button class="tab-btn" onclick="showSlide(2)">② Metodologia Detalhada</button>
+    <button class="tab-btn" onclick="showSlide(3)">③ Descritivo dos Workflows</button>
+  </div>
+  <div class="nav-info">95 clientes · Maio 2026 · n8n Cloud</div>
+</nav>
+
+
+<!-- ════════════════════════════════════════════════════
+     SLIDE 1 — FLUXOGRAMA
+════════════════════════════════════════════════════ -->
+<div class="slide active" id="slide1">
+
+  <!-- Header -->
+  <div class="s1-header">
+    <div class="s1-title-block">
+      <div class="s1-eyebrow">⚡ Customer Success Automatizado</div>
+      <h1 class="s1-h1">Da transcrição<br>ao <em>zero churn.</em></h1>
+      <p class="s1-sub">Sete workflows em n8n transformam dados brutos de clientes em alertas, scores e conhecimento acionável — automaticamente, todos os dias.</p>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-item">
+        <div class="kpi-val" style="color:var(--purple)">95</div>
+        <div class="kpi-lbl">Clientes<br>monitorados</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val" style="color:var(--teal)">7</div>
+        <div class="kpi-lbl">Workflows<br>ativos</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val" style="color:var(--orange)">5</div>
+        <div class="kpi-lbl">IAs<br>integradas</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val" style="color:var(--green)">24/7</div>
+        <div class="kpi-lbl">Monitoramento<br>contínuo</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Network diagram -->
+  <div class="network-wrap" id="networkWrap">
+
+    <!-- Background SVG (lines + particles) -->
+    <svg id="networkSvg" style="position:absolute;inset:0;pointer-events:none;"></svg>
+
+    <!-- TRIGGERS (left) -->
+    <div class="trigger-chip" style="left:2%; top:22%">
+      <div class="tc-icon">⏰</div>
+      <div><div class="tc-label">Cron Diário</div><div class="tc-time">08h00 · F1 Health Score</div></div>
+    </div>
+    <div class="trigger-chip" style="left:2%; top:42%">
+      <div class="tc-icon">📁</div>
+      <div><div class="tc-label">Google Drive</div><div class="tc-time">Nova transcrição · CS Monitor</div></div>
+    </div>
+    <div class="trigger-chip" style="left:2%; top:62%">
+      <div class="tc-icon">⏰</div>
+      <div><div class="tc-label">Cron 2ª-feira</div><div class="tc-time">08h30 · F4 Anti-Churn</div></div>
+    </div>
+    <div class="trigger-chip" style="left:2%; top:80%">
+      <div class="tc-icon">⏰</div>
+      <div><div class="tc-label">Cron 6ª-feira</div><div class="tc-time">14h + 17h · F6 + F7</div></div>
+    </div>
+
+    <!-- WORKFLOW NODES -->
+    <div class="node-card" id="nodeF1" style="left:28%;top:18%;">
+      <div class="nc-icon">📊</div>
+      <div class="nc-label">F1 · Health Score Diário</div>
+      <div class="nc-desc">Calcula score multi-dimensional de cada cliente com Claude AI</div>
+      <span class="nc-badge on">● Ativo</span>
+    </div>
+
+    <div class="node-card" id="nodeMonitor" style="left:24%;top:50%;">
+      <div class="nc-icon">🎙️</div>
+      <div class="nc-label">CS Monitor Transcrições</div>
+      <div class="nc-desc">Processa gravações, extrai humor e gera resumos com OpenAI</div>
+      <span class="nc-badge on">● Ativo</span>
+    </div>
+
+    <div class="node-card" id="nodeF4" style="left:28%;top:80%;">
+      <div class="nc-icon">🚨</div>
+      <div class="nc-label">F4 · Prevenção de Churn</div>
+      <div class="nc-desc">Detecta risco e envia alertas Slack com análise preditiva</div>
+      <span class="nc-badge on">● Ativo</span>
+    </div>
+
+    <div class="node-card" id="nodeF6" style="left:72%;top:18%;">
+      <div class="nc-icon">🏆</div>
+      <div class="nc-label">F6 · Ranking Semanal</div>
+      <div class="nc-desc">Gera ranking de prioridades e envia resumo estratégico</div>
+      <span class="nc-badge on">● Ativo</span>
+    </div>
+
+    <div class="node-card" id="nodeF7" style="left:75%;top:80%;">
+      <div class="nc-icon">✍️</div>
+      <div class="nc-label">F7 · Gerador de Conteúdo</div>
+      <div class="nc-desc">Cria conteúdo educacional personalizado por fase do cliente</div>
+      <span class="nc-badge on">● Ativo</span>
+    </div>
+
+    <div class="node-card inactive" id="nodeInact" style="left:50%;top:92%;">
+      <div class="nc-icon">⏸️</div>
+      <div class="nc-label">F2 · F3 · F5</div>
+      <div class="nc-desc">NPS Onboarding / Ongoing e Régua de Educação — configurados</div>
+      <span class="nc-badge off">○ Inativos</span>
+    </div>
+
+    <!-- CENTRAL ORB (CS_Memória) -->
+    <div class="center-orb" id="centerOrb" style="left:50%;top:50%;">
+      <div class="orb-circle"></div>
+      <div class="orb-text">
+        <div class="orb-title">CS_Memória</div>
+        <div class="orb-sub">Memória Central</div>
+        <div class="orb-num">5</div>
+        <div class="orb-numlbl">Workflows conectados</div>
+      </div>
+    </div>
+
+    <!-- OUTPUTS (right) -->
+    <div class="output-chip" style="right:1%;top:20%; --color:#EF4444;">
+      <div class="oc-icon">💬</div>
+      <div><div class="oc-title">Slack · Alertas</div><div class="oc-sub">🔴 Crítico · 🟠 Risco · 🟡 Atenção</div></div>
+    </div>
+    <div class="output-chip" style="right:1%;top:36%; --color:#5B4FD9;">
+      <div class="oc-icon">📝</div>
+      <div><div class="oc-title">Google Docs</div><div class="oc-sub">Resumo de reunião por cliente</div></div>
+    </div>
+    <div class="output-chip" style="right:1%;top:52%; --color:#3B82F6;">
+      <div class="oc-icon">✅</div>
+      <div><div class="oc-title">Google Tasks</div><div class="oc-sub">Próximos passos automáticos</div></div>
+    </div>
+    <div class="output-chip" style="right:1%;top:66%; --color:#F59E0B;">
+      <div class="oc-icon">🏆</div>
+      <div><div class="oc-title">Slack · Ranking</div><div class="oc-sub">Top prioridades toda sexta</div></div>
+    </div>
+    <div class="output-chip" style="right:1%;top:82%; --color:#10B981;">
+      <div class="oc-icon">🗂️</div>
+      <div><div class="oc-title">Obsidian · Segura o Churn</div><div class="oc-sub">Vault auto-atualizado às 08h35</div></div>
+    </div>
+
+  </div><!-- /network-wrap -->
+
+  <!-- Legend -->
+  <div class="s1-legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div> F1 Health Score</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#8B5CF6"></div> CS Monitor</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div> F4 Anti-Churn</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--orange)"></div> F6 Ranking</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div> F7 Conteúdo</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--muted)"></div> F2/F3/F5 Inativos</div>
+    <div style="margin-left:auto; display:flex; align-items:center; gap:12px;">
+      <div class="leg-item"><div class="leg-line" style="background:var(--purple3)"></div> Grava na CS_Memória</div>
+      <div class="leg-item"><div class="leg-line" style="background:var(--teal); opacity:.6"></div> Lê da CS_Memória</div>
+      <div class="leg-item"><div class="leg-line" style="background:var(--light);"></div> Saída / Output</div>
+    </div>
+  </div>
+
+</div><!-- /slide1 -->
+
+
+<!-- ════════════════════════════════════════════════════
+     SLIDE 2 — METODOLOGIA
+════════════════════════════════════════════════════ -->
+<div class="slide" id="slide2">
+<div class="s2-wrap">
+
+  <div class="s2-header">
+    <div>
+      <h1 class="s2-h1">Metodologia · <em>Como funciona cada parte</em></h1>
+      <div class="s2-sub">Racional, cálculos e lógica de cada workflow — para apresentação executiva</div>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;">
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:900;color:var(--purple)">59%</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">em zona<br>de risco</div>
+      </div>
+      <div style="width:1px;height:40px;background:var(--light)"></div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:900;color:var(--teal)">5</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">workflows<br>ativos</div>
+      </div>
+      <div style="width:1px;height:40px;background:var(--light)"></div>
+      <div style="text-align:center;">
+        <div style="font-size:22px;font-weight:900;color:var(--green)">95</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">clientes<br>monitorados</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="s2-grid">
+
+    <!-- F1 Health Score (large) -->
+    <div class="info-card span2" style="--top-color: linear-gradient(90deg,#5B4FD9,#7C6FE5);">
+      <div class="ic-header">
+        <div class="ic-icon-wrap" style="--icon-bg:rgba(91,79,217,.1);background:rgba(91,79,217,.1);">📊</div>
+        <div>
+          <div class="ic-title">F1 · Health Score Diário</div>
+          <div class="ic-sub"><span class="status-dot dot-on"></span>Ativo · Cron 08h00 · Claude AI · 95 clientes calculados/dia</div>
+        </div>
+      </div>
+      <div class="pipeline-row">
+        <div class="ps">⏰ Cron 08h</div><span class="ps-arr">→</span>
+        <div class="ps">📋 Ler CS_1</div><span class="ps-arr">+</span>
+        <div class="ps">🧠 Ler CS_Memória</div><span class="ps-arr">→</span>
+        <div class="ps">🤖 Claude · Sentimento</div><span class="ps-arr">→</span>
+        <div class="ps">🧮 Calcular HS</div><span class="ps-arr">→</span>
+        <div class="ps">✏️ Atualiza CS_1</div><span class="ps-arr">→</span>
+        <div class="ps">💾 CS_Memória</div><span class="ps-arr">→</span>
+        <div class="ps">🗂 Vault Obsidian</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div>
+          <table class="formula-table">
+            <tr><td>🎭 Humor da Reunião (CS Monitor)</td><td>Verde→40 · Amarelo→20 · Verm→0</td></tr>
+            <tr><td>⚙️ Processo Funcionando</td><td>Sim→25 · Vazio→12 · Não→0</td></tr>
+            <tr><td>📈 Adoção (Usando?)</td><td>Ativo→20 · Parcial→10 · Onboard→5</td></tr>
+            <tr><td>🎯 Entrevistas Realizadas</td><td>&gt;0 → +10 · Zero → 0</td></tr>
+            <tr><td>⭐ NPS (proxy)</td><td>Escala proporcional, max +5</td></tr>
+            <tr class="mem-row"><td>🧠 Alertas churn 30d (CS_Memória)</td><td>−10/alerta (max −20)</td></tr>
+            <tr class="mem-row"><td>🧠 Tendência histórica (CS_Memória)</td><td>+5 subindo · −5 caindo</td></tr>
+            <tr class="mem-row"><td>🧠 Engajamento educacional 60d</td><td>+5 se houve</td></tr>
+            <tr class="total-row"><td>SCORE FINAL</td><td>0–100 (clampado)</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="score-row">
+            <div class="score-pill" style="background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2);">
+              <div class="sp-num" style="color:#EF4444">0–19</div>
+              <div class="sp-lbl" style="color:#EF4444">Crítico</div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px;">5</div>
+            </div>
+            <div class="score-pill" style="background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2);">
+              <div class="sp-num" style="color:#F59E0B">20–39</div>
+              <div class="sp-lbl" style="color:#F59E0B">Em Risco</div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px;">51</div>
+            </div>
+            <div class="score-pill" style="background:rgba(59,130,246,.06);border-color:rgba(59,130,246,.2);">
+              <div class="sp-num" style="color:#3B82F6">40–69</div>
+              <div class="sp-lbl" style="color:#3B82F6">Neutro</div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px;">15</div>
+            </div>
+            <div class="score-pill" style="background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.2);">
+              <div class="sp-num" style="color:#10B981">70+</div>
+              <div class="sp-lbl" style="color:#10B981">Saudável</div>
+              <div style="font-size:20px;font-weight:800;margin-top:4px;">24</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;padding:12px;background:rgba(91,79,217,.04);border-radius:10px;border:1px solid rgba(91,79,217,.1);">
+            <div style="font-size:10px;font-weight:700;color:var(--purple);margin-bottom:6px;">💡 Diferencial: CS_Memória como input</div>
+            <div style="font-size:10px;color:var(--slate);line-height:1.6;">O workflow <strong>lê</strong> o histórico antes de calcular — alertas recentes penalizam o score em tempo real. Isso cria um loop de retroalimentação: quanto mais alertas, mais baixo o score, mais urgente a ação.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- F4 Anti-Churn -->
+    <div class="info-card" style="--top-color:linear-gradient(90deg,#EF4444,#F97316);">
+      <div class="ic-header">
+        <div class="ic-icon-wrap" style="background:rgba(239,68,68,.08);">🚨</div>
+        <div>
+          <div class="ic-title">F4 · Prevenção de Churn</div>
+          <div class="ic-sub"><span class="status-dot dot-on"></span>Ativo · Toda segunda 08h30</div>
+        </div>
+      </div>
+      <div class="pipeline-row" style="margin-bottom:10px;">
+        <div class="ps" style="border-color:rgba(239,68,68,.2);color:#EF4444;">📋 CS_1</div><span class="ps-arr">+</span>
+        <div class="ps" style="border-color:rgba(239,68,68,.2);color:#EF4444;">🧠 CS_Memória</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(239,68,68,.2);color:#EF4444;">🔍 Filtrar risco</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(239,68,68,.2);color:#EF4444;">🤖 Claude</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(239,68,68,.2);color:#EF4444;">💬 Slack</div>
+      </div>
+      <div class="d-row"><div class="d-ico">🔍</div><div class="d-txt"><strong>Critério de risco:</strong> Classificação HS = "Negativo" + histórico de alertas na CS_Memória para contexto</div></div>
+      <div class="d-row"><div class="d-ico">🤖</div><div class="d-txt"><strong>Claude preditivo:</strong> Recebe lista de em-risco + histórico e gera análise com urgência priorizada por cliente</div></div>
+      <div class="d-row"><div class="d-ico">💬</div><div class="d-txt"><strong>Alertas graduados:</strong> 🔴 Vermelho (hoje) · 🟠 Laranja (esta semana) · 🟡 Amarelo (monitorar)</div></div>
+      <div class="d-row"><div class="d-ico">🧠</div><div class="d-txt"><strong>Anti-duplicata:</strong> Lê CS_Memória para não re-alertar clientes já tratados nos últimos 30 dias</div></div>
+    </div>
+
+    <!-- CS Monitor -->
+    <div class="info-card" style="--top-color:linear-gradient(90deg,#8B5CF6,#6366F1);">
+      <div class="ic-header">
+        <div class="ic-icon-wrap" style="background:rgba(139,92,246,.1);">🎙️</div>
+        <div>
+          <div class="ic-title">CS Monitor · Transcrições</div>
+          <div class="ic-sub"><span class="status-dot dot-on"></span>Ativo · Google Drive trigger</div>
+        </div>
+      </div>
+      <div class="pipeline-row" style="margin-bottom:10px;">
+        <div class="ps" style="border-color:rgba(139,92,246,.2);color:#8B5CF6;">📁 Drive</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(139,92,246,.2);color:#8B5CF6;">🔎 Identifica</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(139,92,246,.2);color:#8B5CF6;">🤖 OpenAI</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(139,92,246,.2);color:#8B5CF6;">📝 Doc</div><span class="ps-arr">→</span>
+        <div class="ps" style="border-color:rgba(139,92,246,.2);color:#8B5CF6;">✅ Tasks</div>
+      </div>
+      <div class="d-row"><div class="d-ico">🎭</div><div class="d-txt"><strong>Humor OBRIGATÓRIO:</strong> Toda call recebe 🔴/🟡/🟢 + justificativa — alimenta diretamente o F1 Health Score</div></div>
+      <div class="d-row"><div class="d-ico">📊</div><div class="d-txt"><strong>Output JSON:</strong> resumo · status · pontos_críticos · oportunidades · próximos_passos · sentimento · humor</div></div>
+      <div class="d-row"><div class="d-ico">🔗</div><div class="d-txt"><strong>Integração total:</strong> Atualiza coluna G na CS_1 + cria tasks no Google Tasks com prazos e responsáveis</div></div>
+    </div>
+
+    <!-- CS_Memória -->
+    <div class="info-card" style="--top-color:linear-gradient(90deg,#5B4FD9,#06B6D4);">
+      <div class="ic-header">
+        <div class="ic-icon-wrap" style="background:rgba(91,79,217,.1);">🧠</div>
+        <div>
+          <div class="ic-title">CS_Memória · Estrutura</div>
+          <div class="ic-sub">Log histórico central · Google Sheets · 5 workflows</div>
+        </div>
+      </div>
+      <table class="mem-tbl">
+        <thead><tr><th>Tipo</th><th>Quem grava</th><th>Exemplo de resultado</th></tr></thead>
+        <tbody>
+          <tr><td>health_score_calculo</td><td>F1 · 08h/dia</td><td>Neutro (45) · Humor: Verde</td></tr>
+          <tr><td>churn_alerta</td><td>F4 · 2ª-feira</td><td>Vermelho — alerta_enviado</td></tr>
+          <tr><td>ranking_semanal</td><td>F6 · 6ª-feira</td><td>enviado → todos owners</td></tr>
+          <tr><td>educacao_fase_X</td><td>F5 (inativo)</td><td>fase_2 · email enviado</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;padding:10px 12px;background:rgba(91,79,217,.04);border-radius:8px;border:1px solid rgba(91,79,217,.1);font-size:10px;color:var(--slate);line-height:1.6;">
+        💡 <strong style="color:var(--purple)">Bidirecional:</strong> F1 e F4 <em>leem</em> CS_Memória para ajustar score e evitar duplicatas <em>antes</em> de gravar novos registros — criando memória de longo prazo.
+      </div>
+    </div>
+
+    <!-- F6 + F7 + Obsidian -->
+    <div class="info-card" style="--top-color:linear-gradient(90deg,#F59E0B,#10B981);">
+      <div class="ic-header">
+        <div class="ic-icon-wrap" style="background:rgba(245,158,11,.1);">🏆</div>
+        <div>
+          <div class="ic-title">F6 · Ranking + F7 · Conteúdo + Obsidian</div>
+          <div class="ic-sub"><span class="status-dot dot-on"></span>Todos ativos · Toda sexta</div>
+        </div>
+      </div>
+      <div class="d-row"><div class="d-ico">🏆</div><div class="d-txt"><strong>F6 Ranking:</strong> Lê CS_1, ordena por HS + urgência, Claude adiciona comentário estratégico → Slack #cs-alertas toda sexta 17h</div></div>
+      <div class="d-row"><div class="d-ico">✍️</div><div class="d-txt"><strong>F7 Conteúdo:</strong> Lê templates por fase → Claude gera conteúdo educacional personalizado → salva na planilha de templates toda sexta 14h</div></div>
+      <div class="d-row"><div class="d-ico">🗂️</div><div class="d-txt"><strong>Obsidian "Segura o Churn":</strong> F1 finaliza → webhook Vault Updater → Mac launchd 08h35 escreve arquivos .md — Ranking Live e Dashboard auto-atualizados diariamente</div></div>
+      <div class="snapshot-grid">
+        <div class="snap-item" style="background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.2);">
+          <div class="snap-num" style="color:#EF4444">5</div>
+          <div class="snap-lbl" style="color:#EF4444">Crítico</div>
+        </div>
+        <div class="snap-item" style="background:rgba(245,158,11,.05);border-color:rgba(245,158,11,.2);">
+          <div class="snap-num" style="color:#F59E0B">51</div>
+          <div class="snap-lbl" style="color:#F59E0B">Em Risco</div>
+        </div>
+        <div class="snap-item" style="background:rgba(59,130,246,.05);border-color:rgba(59,130,246,.2);">
+          <div class="snap-num" style="color:#3B82F6">15</div>
+          <div class="snap-lbl" style="color:#3B82F6">Neutro</div>
+        </div>
+        <div class="snap-item" style="background:rgba(16,185,129,.05);border-color:rgba(16,185,129,.2);">
+          <div class="snap-num" style="color:#10B981">24</div>
+          <div class="snap-lbl" style="color:#10B981">Saudável</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inativos -->
+    <div class="inactive-strip span3">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="font-size:14px;font-weight:800;color:var(--slate);">⏸️ Workflows Prontos para Ativar — F2 · F3 · F5</div>
+        <div style="padding:3px 10px;background:rgba(148,163,184,.1);border:1px solid var(--light);border-radius:100px;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Configurados · Aguardam ativação operacional</div>
+      </div>
+      <div class="ia-grid">
+        <div>
+          <div class="ia-title">📧 F2 · NPS Onboarding</div>
+          <div class="d-row"><div class="d-ico">📅</div><div class="d-txt">Dispara após X dias de onboarding. Envia NPS por Gmail, coleta via Forms e grava histórico de satisfação na CS_1.</div></div>
+        </div>
+        <div>
+          <div class="ia-title">📊 F3 · NPS Ongoing Trimestral</div>
+          <div class="d-row"><div class="d-ico">📅</div><div class="d-txt">Toda segunda verifica quem não recebeu NPS há 90+ dias. Envia, coleta e consolida histórico trimestral por cliente.</div></div>
+        </div>
+        <div>
+          <div class="ia-title">📚 F5 · Régua de Educação Contínua</div>
+          <div class="d-row"><div class="d-ico">📅</div><div class="d-txt">Lê CS_1 + CS_Memória + templates. Define fase por cliente e envia email educacional personalizado com cadência automática.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /s2-grid -->
+</div>
+</div><!-- /slide2 -->
+
+
+<!-- ════════════════════════════════════════════════════
+     SLIDE 3 — DESCRITIVO DOS WORKFLOWS
+════════════════════════════════════════════════════ -->
+<div class="slide" id="slide3">
+<div class="s3-wrap">
+
+  <div class="s3-header">
+    <div>
+      <h1 class="s3-h1">O que cada workflow <em>faz de verdade</em></h1>
+      <div class="s3-sub">Descritivo completo · lógica, cálculos e racional de cada automação do CS Monitor</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <div style="padding:6px 16px;border-radius:100px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);font-size:11px;font-weight:700;color:#059669;">5 Ativos</div>
+      <div style="padding:6px 16px;border-radius:100px;background:rgba(148,163,184,.08);border:1px solid var(--light);font-size:11px;font-weight:700;color:var(--muted);">3 Inativos</div>
+    </div>
+  </div>
+
+  <div class="s3-grid">
+
+    <!-- ─── F1 Health Score (full width) ─── -->
+    <div class="wf-desc-card wf-full" style="--accent:#5B4FD9;">
+      <div class="wf-banner" style="--banner-bg:linear-gradient(135deg,rgba(91,79,217,.07),rgba(6,182,212,.04));">
+        <div class="wf-banner-icon" style="--icon-bg:linear-gradient(135deg,#5B4FD9,#7C6FE5);--icon-sh:rgba(91,79,217,.35);">📊</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F1 · Health Score Diário</div>
+          <div class="wf-banner-tagline">O coração do sistema — calcula, todos os dias, o quanto cada cliente está saudável</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge on">● Ativo</span>
+            <span class="wf-badge info">⏰ Cron 08h00</span>
+            <span class="wf-badge info">🤖 Claude AI</span>
+            <span class="wf-badge info">95 clientes/dia</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div>
+            <p class="wf-narrative">
+              Todo dia às <strong>08h00</strong>, o F1 acorda, lê a planilha <em>CS_1</em> com todos os 95 clientes e, em paralelo, consulta o histórico da <em>CS_Memória</em>. Para cada cliente, manda o texto das anotações de reunião para o <strong>Claude</strong> extrair o humor — Verde, Amarelo ou Vermelho. Depois aplica a fórmula de health score, atualiza a planilha com a nota do dia e grava o resultado na CS_Memória como histórico. No final, dispara o <em>Vault Updater</em> para atualizar o Obsidian automaticamente.
+            </p>
+            <div class="wf-section-title">Fluxo de execução</div>
+            <div class="step-flow">
+              <div class="step-pill">⏰ Cron 08h</div><span class="step-arr">→</span>
+              <div class="step-pill">📋 Ler CS_1</div><span class="step-arr">+</span>
+              <div class="step-pill">🧠 Ler CS_Memória</div><span class="step-arr">→</span>
+              <div class="step-pill">🤖 Claude · Humor</div><span class="step-arr">→</span>
+              <div class="step-pill">🧮 Calcular</div><span class="step-arr">→</span>
+              <div class="step-pill">✏️ Atualiza CS_1</div><span class="step-arr">→</span>
+              <div class="step-pill out">💾 CS_Memória</div><span class="step-arr">→</span>
+              <div class="step-pill out">🗂 Obsidian</div>
+            </div>
+          </div>
+          <div>
+            <div class="wf-section-title">Fórmula do Health Score (0–100 pts)</div>
+            <div class="calc-row">
+              <div class="calc-label"><strong>🎭 Humor da Reunião</strong>Verde→40 · Amarelo→20 · Vermelho→0</div>
+              <div class="calc-bar-wrap"><div class="calc-fill" data-w="40%" style="--fill-color:linear-gradient(90deg,#5B4FD9,#7C6FE5)"><span class="calc-pts">max 40 pts</span></div></div>
+            </div>
+            <div class="calc-row">
+              <div class="calc-label"><strong>⚙️ Processo Funcionando</strong>Sim→25 · Vazio→12 · Não→0</div>
+              <div class="calc-bar-wrap"><div class="calc-fill" data-w="25%" style="--fill-color:linear-gradient(90deg,#3B82F6,#60A5FA)"><span class="calc-pts">max 25 pts</span></div></div>
+            </div>
+            <div class="calc-row">
+              <div class="calc-label"><strong>📈 Adoção (Usando?)</strong>Ativo→20 · Parcial→10 · Onboard→5</div>
+              <div class="calc-bar-wrap"><div class="calc-fill" data-w="20%" style="--fill-color:linear-gradient(90deg,#06B6D4,#22D3EE)"><span class="calc-pts">max 20 pts</span></div></div>
+            </div>
+            <div class="calc-row">
+              <div class="calc-label"><strong>🎯 Entrevistas Realizadas</strong>Qualquer número &gt; 0</div>
+              <div class="calc-bar-wrap"><div class="calc-fill" data-w="10%" style="--fill-color:linear-gradient(90deg,#10B981,#34D399)"><span class="calc-pts">max 10 pts</span></div></div>
+            </div>
+            <div class="calc-row">
+              <div class="calc-label"><strong>⭐ NPS (proxy)</strong>Campo "O que + valoriza?" como número</div>
+              <div class="calc-bar-wrap"><div class="calc-fill" data-w="5%" style="--fill-color:linear-gradient(90deg,#F59E0B,#FCD34D)"><span class="calc-pts">max 5 pts</span></div></div>
+            </div>
+            <div class="calc-row" style="opacity:.7;">
+              <div class="calc-label"><strong>🧠 Ajuste CS_Memória</strong>Alertas recentes, tendência, educação</div>
+              <div class="calc-bar-wrap"><div class="calc-fill" data-w="20%" style="--fill-color:linear-gradient(90deg,#8B5CF6,#A78BFA)"><span class="calc-pts">±20 pts</span></div></div>
+            </div>
+            <div class="calc-total">
+              <div class="calc-total-label">Score final = base + memória · <span style="font-weight:400;color:var(--muted)">limitado entre 0 e 100</span></div>
+              <div class="calc-total-val">≥70 Saudável · 40–69 Neutro · &lt;40 Risco</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CS Monitor Transcrições ─── -->
+    <div class="wf-desc-card" style="--accent:#8B5CF6;">
+      <div class="wf-banner" style="--banner-bg:linear-gradient(135deg,rgba(139,92,246,.07),rgba(99,102,241,.04));">
+        <div class="wf-banner-icon" style="--icon-bg:linear-gradient(135deg,#8B5CF6,#6366F1);--icon-sh:rgba(139,92,246,.35);">🎙️</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">CS Monitor · Transcrições v2</div>
+          <div class="wf-banner-tagline">Transforma cada reunião gravada em conhecimento estruturado</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge on">● Ativo</span>
+            <span class="wf-badge info">📁 Google Drive trigger</span>
+            <span class="wf-badge info">🤖 OpenAI GPT-4o</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <p class="wf-narrative" style="border-color:#8B5CF6;">
+          Sempre que uma gravação de reunião cai na pasta monitorada do <strong>Google Drive</strong>, o CS Monitor acorda sozinho. Ele baixa a transcrição, identifica de qual cliente se trata cruzando com a <em>CS_1</em>, e manda tudo para o <strong>OpenAI GPT-4o</strong> com um prompt rigoroso. O modelo devolve um JSON estruturado com resumo, pontos críticos, oportunidades, próximos passos e — <em>obrigatoriamente</em> — o marcador de humor da reunião em Verde, Amarelo ou Vermelho. Com isso, cria um <strong>Google Doc</strong> formatado por cliente, atualiza a coluna de anotações na CS_1 e gera <strong>tarefas automáticas</strong> no Google Tasks para cada próximo passo identificado.
+        </p>
+        <div class="wf-section-title">Fluxo de execução</div>
+        <div class="step-flow">
+          <div class="step-pill">📁 Drive Watch</div><span class="step-arr">→</span>
+          <div class="step-pill">📥 Baixar transcrição</div><span class="step-arr">→</span>
+          <div class="step-pill">🔎 Identificar cliente</div><span class="step-arr">→</span>
+          <div class="step-pill">🤖 OpenAI · Análise</div><span class="step-arr">→</span>
+          <div class="step-pill out">📝 Google Doc</div><span class="step-arr">→</span>
+          <div class="step-pill out">✏️ Atualiza CS_1</div><span class="step-arr">→</span>
+          <div class="step-pill out">✅ Tasks</div>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="padding:12px;border-radius:10px;background:rgba(139,92,246,.05);border:1px solid rgba(139,92,246,.12);">
+            <div style="font-size:10px;font-weight:800;color:#8B5CF6;margin-bottom:6px;">📤 Output do JSON (OpenAI)</div>
+            <div style="font-size:10px;color:var(--slate);line-height:1.7;">
+              resumo · status_geral · pontos_críticos<br>
+              oportunidades · próximos_passos<br>
+              <strong style="color:var(--ink);">humor_reuniao (OBRIGATÓRIO)</strong><br>
+              humor_justificativa · sentimento_cliente
+            </div>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.1);">
+            <div style="font-size:10px;font-weight:800;color:#EF4444;margin-bottom:6px;">🎭 Humor da Reunião</div>
+            <div style="font-size:10px;color:var(--slate);line-height:1.8;">
+              🔴 <strong style="color:var(--ink);">Vermelho:</strong> cliente irritado, conflito<br>
+              🟡 <strong style="color:var(--ink);">Amarelo:</strong> atenção, neutro<br>
+              🟢 <strong style="color:var(--ink);">Verde:</strong> elogios, projetos avançando<br>
+              <em style="color:var(--muted);">→ alimenta diretamente o F1</em>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── F4 Anti-Churn ─── -->
+    <div class="wf-desc-card" style="--accent:#EF4444;">
+      <div class="wf-banner" style="--banner-bg:linear-gradient(135deg,rgba(239,68,68,.07),rgba(249,115,22,.04));">
+        <div class="wf-banner-icon" style="--icon-bg:linear-gradient(135deg,#EF4444,#F97316);--icon-sh:rgba(239,68,68,.35);">🚨</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F4 · Prevenção de Churn</div>
+          <div class="wf-banner-tagline">Detecta quem está em risco antes que o cliente perceba que vai sair</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge on">● Ativo</span>
+            <span class="wf-badge info">⏰ Toda segunda 08h30</span>
+            <span class="wf-badge info">🤖 Claude · Análise preditiva</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <p class="wf-narrative" style="border-color:#EF4444;">
+          Todo início de semana, o F4 lê a <em>CS_1</em> e a <em>CS_Memória</em> em paralelo. Cruza os dois para filtrar apenas os clientes com classificação <strong>Negativo</strong> no health score — e que <em>não tenham</em> um alerta em aberto dos últimos 30 dias (evita spam). Para esses clientes, manda o contexto histórico para o <strong>Claude</strong>, que classifica cada um como 🔴 Vermelho (intervenção hoje), 🟠 Laranja (esta semana) ou 🟡 Amarelo (monitorar). Os alertas chegam diretamente no <strong>Slack #cs-alertas</strong> com o nome do cliente, score, owner responsável e sugestão de ação. Tudo fica registrado na <em>CS_Memória</em> para alimentar o ciclo seguinte.
+        </p>
+        <div class="wf-section-title">Fluxo de execução</div>
+        <div class="step-flow">
+          <div class="step-pill" style="border-color:rgba(239,68,68,.2);color:#EF4444;">📋 CS_1</div><span class="step-arr" style="color:#EF4444;">→</span>
+          <div class="step-pill" style="border-color:rgba(239,68,68,.2);color:#EF4444;">🧠 CS_Memória</div><span class="step-arr" style="color:#EF4444;">→</span>
+          <div class="step-pill" style="border-color:rgba(239,68,68,.2);color:#EF4444;">🔍 Filtrar em risco</div><span class="step-arr" style="color:#EF4444;">→</span>
+          <div class="step-pill" style="border-color:rgba(239,68,68,.2);color:#EF4444;">🤖 Claude preditivo</div><span class="step-arr" style="color:#EF4444;">→</span>
+          <div class="step-pill out">💬 Slack alerta</div><span class="step-arr">→</span>
+          <div class="step-pill out">💾 CS_Memória</div>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.1);">
+          <div style="font-size:10px;font-weight:800;color:#EF4444;margin-bottom:6px;">🧠 Lógica anti-duplicata</div>
+          <div style="font-size:11px;color:var(--slate);line-height:1.6;">
+            Antes de alertar, o workflow verifica se já existe um <code style="background:rgba(239,68,68,.08);padding:1px 5px;border-radius:4px;font-size:10px;">churn_alerta</code> na CS_Memória para aquele cliente nos últimos 30 dias. Se sim, pula — o CS owner já foi notificado e a bola está com ele.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── F6 Ranking ─── -->
+    <div class="wf-desc-card" style="--accent:#F59E0B;">
+      <div class="wf-banner" style="--banner-bg:linear-gradient(135deg,rgba(245,158,11,.07),rgba(16,185,129,.04));">
+        <div class="wf-banner-icon" style="--icon-bg:linear-gradient(135deg,#F59E0B,#FBBF24);--icon-sh:rgba(245,158,11,.35);">🏆</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F6 · Ranking Semanal de Prioridades</div>
+          <div class="wf-banner-tagline">Entrega ao time, toda sexta, um mapa de onde focar na semana seguinte</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge on">● Ativo</span>
+            <span class="wf-badge info">⏰ Toda sexta 17h</span>
+            <span class="wf-badge info">🤖 Claude · Estratégia</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <p class="wf-narrative" style="border-color:#F59E0B;">
+          Toda sexta às 17h, o F6 lê a <em>CS_1</em> completa, ordena todos os clientes pelo health score e separa em faixas: críticos, em risco, neutros e saudáveis. Monta um resumo e manda para o <strong>Claude</strong>, que adiciona um <em>comentário estratégico</em> da semana — uma frase executiva identificando padrão, risco sistêmico ou oportunidade. A mensagem final vai para o <strong>Slack #cs-alertas</strong> com os top clientes de cada faixa, nome dos owners e a análise da IA. O envio fica registrado na <em>CS_Memória</em>.
+        </p>
+        <div class="wf-section-title">Fluxo de execução</div>
+        <div class="step-flow">
+          <div class="step-pill" style="border-color:rgba(245,158,11,.2);color:#D97706;">📋 Ler CS_1</div><span class="step-arr" style="color:#D97706;">→</span>
+          <div class="step-pill" style="border-color:rgba(245,158,11,.2);color:#D97706;">🏅 Calcular ranking</div><span class="step-arr" style="color:#D97706;">→</span>
+          <div class="step-pill" style="border-color:rgba(245,158,11,.2);color:#D97706;">🤖 Claude · Comentário</div><span class="step-arr" style="color:#D97706;">→</span>
+          <div class="step-pill out">💬 Slack ranking</div><span class="step-arr">→</span>
+          <div class="step-pill out">💾 CS_Memória</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── F7 Gerador de Conteúdo ─── -->
+    <div class="wf-desc-card" style="--accent:#10B981;">
+      <div class="wf-banner" style="--banner-bg:linear-gradient(135deg,rgba(16,185,129,.07),rgba(6,182,212,.04));">
+        <div class="wf-banner-icon" style="--icon-bg:linear-gradient(135deg,#10B981,#06B6D4);--icon-sh:rgba(16,185,129,.3);">✍️</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F7 · Gerador de Conteúdo Educacional</div>
+          <div class="wf-banner-tagline">Cria automaticamente conteúdo de CS Education por fase do cliente</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge on">● Ativo</span>
+            <span class="wf-badge info">⏰ Toda sexta 14h</span>
+            <span class="wf-badge info">🤖 Claude · Criação</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <p class="wf-narrative" style="border-color:#10B981;">
+          Toda sexta às 14h, o F7 lê os <strong>templates de conteúdo</strong> organizados por fase — onboarding, ongoing e clientes em risco. Para cada fase, monta o contexto e aciona o <strong>Claude</strong> para gerar uma nova versão do conteúdo educacional, personalizada para o momento e tom adequado. O conteúdo gerado é salvo de volta na <em>planilha de templates</em>, pronto para o CS owner usar na próxima cadência de comunicação. O workflow garante que o banco de conteúdo esteja sempre atualizado, sem esforço manual.
+        </p>
+        <div class="wf-section-title">Fluxo de execução</div>
+        <div class="step-flow">
+          <div class="step-pill" style="border-color:rgba(16,185,129,.2);color:#059669;">📚 Ler templates</div><span class="step-arr" style="color:#059669;">→</span>
+          <div class="step-pill" style="border-color:rgba(16,185,129,.2);color:#059669;">🗂 Contexto por fase</div><span class="step-arr" style="color:#059669;">→</span>
+          <div class="step-pill" style="border-color:rgba(16,185,129,.2);color:#059669;">🤖 Claude · Gera</div><span class="step-arr" style="color:#059669;">→</span>
+          <div class="step-pill out">📊 Salva planilha</div><span class="step-arr">→</span>
+          <div class="step-pill out">💬 Notifica Slack</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Divider: Inativos ─── -->
+    <div class="s3-divider">⏸ Workflows Configurados · Prontos para Ativar</div>
+
+    <!-- ─── F2 NPS Onboarding ─── -->
+    <div class="wf-desc-card inactive-card" style="--accent:#94A3B8;">
+      <div class="wf-banner" style="--banner-bg:rgba(148,163,184,.05);">
+        <div class="wf-banner-icon" style="--icon-bg:rgba(148,163,184,.15);--icon-sh:rgba(148,163,184,.2);">📧</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F2 · NPS Onboarding</div>
+          <div class="wf-banner-tagline">Coleta NPS automaticamente nos primeiros meses de contrato</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge off">○ Inativo</span>
+            <span class="wf-badge info">⏰ Cron periódico</span>
+            <span class="wf-badge info">📧 Gmail · Google Forms</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <p class="wf-narrative" style="border-color:var(--muted);">
+          Roda periodicamente e verifica quais clientes estão no período de onboarding e ainda <strong>não receberam NPS</strong>. Para cada elegível, envia um email via <em>Gmail</em> com o link do formulário. Depois coleta as respostas do <em>Google Forms</em>, identifica as novas e grava a nota na <strong>CS_1</strong>, criando um histórico de satisfação desde o início do contrato.
+        </p>
+        <div class="step-flow">
+          <div class="step-pill">📋 Ler CS_1</div><span class="step-arr">→</span>
+          <div class="step-pill">🔍 Filtrar elegíveis</div><span class="step-arr">→</span>
+          <div class="step-pill">📧 Gmail · Enviar NPS</div><span class="step-arr">→</span>
+          <div class="step-pill">📋 Coletar respostas</div><span class="step-arr">→</span>
+          <div class="step-pill out">✏️ Gravar CS_1</div>
+        </div>
+        <div class="inactive-note">⏸ Aguarda definição de critério de elegibilidade (quantos dias após onboarding)</div>
+      </div>
+    </div>
+
+    <!-- ─── F3 NPS Ongoing ─── -->
+    <div class="wf-desc-card inactive-card" style="--accent:#94A3B8;">
+      <div class="wf-banner" style="--banner-bg:rgba(148,163,184,.05);">
+        <div class="wf-banner-icon" style="--icon-bg:rgba(148,163,184,.15);--icon-sh:rgba(148,163,184,.2);">📊</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F3 · NPS Ongoing Trimestral</div>
+          <div class="wf-banner-tagline">Mantém o pulso de satisfação de toda a base a cada 90 dias</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge off">○ Inativo</span>
+            <span class="wf-badge info">⏰ Toda segunda 09h</span>
+            <span class="wf-badge info">📧 Gmail · Google Forms</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <p class="wf-narrative" style="border-color:var(--muted);">
+          Toda segunda verifica quais clientes <strong>ongoing</strong> não receberam NPS há mais de <em>90 dias</em>. Envia o formulário por Gmail, coleta as respostas da rodada anterior, filtra as novas e grava o histórico na <strong>CS_1</strong> com timestamp. Garante que nenhum cliente fique mais de um trimestre sem ter sua satisfação medida.
+        </p>
+        <div class="step-flow">
+          <div class="step-pill">🔍 Filtrar &gt;90 dias sem NPS</div><span class="step-arr">→</span>
+          <div class="step-pill">📧 Gmail · Enviar</div><span class="step-arr">→</span>
+          <div class="step-pill">📋 Coletar Forms</div><span class="step-arr">→</span>
+          <div class="step-pill out">✏️ Gravar CS_1</div>
+        </div>
+        <div class="inactive-note">⏸ Aguarda ativação coordenada com F2 para não sobrepor envios</div>
+      </div>
+    </div>
+
+    <!-- ─── F5 Régua Educação ─── -->
+    <div class="wf-desc-card inactive-card wf-full" style="--accent:#94A3B8;">
+      <div class="wf-banner" style="--banner-bg:rgba(148,163,184,.05);">
+        <div class="wf-banner-icon" style="--icon-bg:rgba(148,163,184,.15);--icon-sh:rgba(148,163,184,.2);">📚</div>
+        <div class="wf-banner-text">
+          <div class="wf-banner-name">F5 · Régua de Educação Contínua</div>
+          <div class="wf-banner-tagline">Envia conteúdo educacional personalizado por fase, automaticamente, para cada cliente</div>
+          <div class="wf-banner-badges">
+            <span class="wf-badge off">○ Inativo</span>
+            <span class="wf-badge info">⏰ Cron 10h00</span>
+            <span class="wf-badge info">📧 Email por fase</span>
+            <span class="wf-badge info">🧠 Lê CS_Memória</span>
+          </div>
+        </div>
+      </div>
+      <div class="wf-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div>
+            <p class="wf-narrative" style="border-color:var(--muted);">
+              Lê a <em>CS_1</em>, a <em>CS_Memória</em> e os <em>templates de email</em> para determinar em qual fase cada cliente está: onboarding, ongoing estável ou em risco de churn. Para cada cliente elegível — que ainda não recebeu aquela fase específica — monta o email certo, com o conteúdo gerado pelo <strong>F7</strong>, e envia. Registra o envio na <em>CS_Memória</em> para não repetir. É o braço de educação proativa do sistema.
+            </p>
+          </div>
+          <div>
+            <div class="wf-section-title">Fluxo de execução</div>
+            <div class="step-flow">
+              <div class="step-pill">📋 CS_1</div><span class="step-arr">+</span>
+              <div class="step-pill">🧠 CS_Memória</div><span class="step-arr">+</span>
+              <div class="step-pill">📚 Templates</div><span class="step-arr">→</span>
+              <div class="step-pill">🗂 Determinar fase</div><span class="step-arr">→</span>
+              <div class="step-pill">📧 Enviar email</div><span class="step-arr">→</span>
+              <div class="step-pill out">💾 CS_Memória</div>
+            </div>
+            <div class="inactive-note" style="margin-top:12px;">⏸ Aguarda F7 popular o banco de templates por fase antes de ser ativado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /s3-grid -->
+</div>
+</div><!-- /slide3 -->
+
+
+<script>
+// ── Slide switch ──
+function showSlide(n) {
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('slide'+n).classList.add('active');
+  document.querySelectorAll('.tab-btn')[n-1].classList.add('active');
+  window.scrollTo(0,0);
+  if (n===1) setTimeout(drawNetwork,100);
+  if (n===3) setTimeout(animateBars,200);
+}
+
+// ── Calc bar animation on slide 3 ──
+function animateBars() {
+  document.querySelectorAll('.calc-fill').forEach(el => {
+    el.style.width = '0';
+    requestAnimationFrame(() => {
+      setTimeout(() => { el.style.width = el.dataset.w; }, 120);
+    });
+  });
+}
+
+// ── Network diagram SVG ──
+function drawNetwork() {
+  const wrap = document.getElementById('networkWrap');
+  const svg  = document.getElementById('networkSvg');
+  const W = wrap.offsetWidth;
+  const H = wrap.offsetHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const getCenter = el => {
+    const r = el.getBoundingClientRect();
+    const w = wrap.getBoundingClientRect();
+    return { x: r.left - w.left + r.width/2, y: r.top - w.top + r.height/2 };
+  };
+
+  const orb    = getCenter(document.getElementById('centerOrb'));
+  const nodes = [
+    { el:'nodeF1',      color:'#5B4FD9' },
+    { el:'nodeMonitor', color:'#8B5CF6' },
+    { el:'nodeF4',      color:'#EF4444' },
+    { el:'nodeF6',      color:'#F59E0B' },
+    { el:'nodeF7',      color:'#10B981' },
+    { el:'nodeInact',   color:'#94A3B8', dash:true },
+  ];
+  const outputs = wrap.querySelectorAll('.output-chip');
+  const triggers = wrap.querySelectorAll('.trigger-chip');
+
+  let html = `<defs>
+    <radialGradient id="orbGlow" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="#7C6FE5" stop-opacity=".15"/>
+      <stop offset="100%" stop-color="#5B4FD9" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>`;
+
+  // Background glow rings
+  html += `<circle cx="${orb.x}" cy="${orb.y}" r="200" fill="url(#orbGlow)"/>`;
+  html += `<circle cx="${orb.x}" cy="${orb.y}" r="240" fill="none" stroke="rgba(91,79,217,.06)" stroke-width="1"/>`;
+  html += `<circle cx="${orb.x}" cy="${orb.y}" r="300" fill="none" stroke="rgba(91,79,217,.04)" stroke-width="1"/>`;
+
+  // Background scatter dots
+  const seed = (i,range,off=0) => off + (Math.sin(i*7.3)*0.5+0.5)*range;
+  for (let i=0;i<60;i++) {
+    const px = seed(i,W*0.9,W*0.05);
+    const py = seed(i+100,H*0.85,H*0.07);
+    const dist = Math.hypot(px-orb.x,py-orb.y);
+    if (dist<160) continue;
+    const op = 0.04 + seed(i+200,0.1);
+    const r  = 0.8 + seed(i+300,2);
+    html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(91,79,217,${op.toFixed(2)})"/>`;
+  }
+
+  // Trigger → nodes (dashed left arrows)
+  triggers.forEach((tc, ti) => {
+    const tp = getCenter(tc);
+    const tid = ['nodeF1','nodeMonitor','nodeF4','nodeF7'][ti];
+    if (!tid) return;
+    const nel = document.getElementById(tid);
+    if (!nel) return;
+    const np = getCenter(nel);
+    html += `<path d="M ${tp.x+tc.offsetWidth/2} ${tp.y} C ${(tp.x+np.x)/2} ${tp.y} ${(tp.x+np.x)/2} ${np.y} ${np.x-nel.offsetWidth/2} ${np.y}"
+      fill="none" stroke="rgba(148,163,184,.3)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+  });
+
+  // Nodes → CS_Memória (solid colored lines)
+  nodes.forEach(({ el, color, dash }) => {
+    const nel = document.getElementById(el);
+    if (!nel) return;
+    const np = getCenter(nel);
+    const dx = orb.x > np.x ? -nel.offsetWidth/2 : nel.offsetWidth/2;
+    const dy = Math.abs(orb.y - np.y) < 40 ? 0 : (orb.y > np.y ? nel.offsetHeight/2 : -nel.offsetHeight/2);
+    const sx = np.x + (Math.abs(dx)>Math.abs(dy) ? dx : 0);
+    const sy = np.y + (Math.abs(dx)>Math.abs(dy) ? 0 : dy);
+    const dash_attr = dash ? 'stroke-dasharray="5 4"' : '';
+    html += `<path d="M ${sx} ${sy} C ${(sx+orb.x)/2} ${sy} ${(sx+orb.x)/2} ${orb.y} ${orb.x} ${orb.y}"
+      fill="none" stroke="${color}" stroke-width="${dash?1.2:1.8}" stroke-opacity="${dash?.25:.6}" ${dash_attr} filter="url(#glow)"/>`;
+
+    // Small dot at node endpoint
+    if (!dash) html += `<circle cx="${sx}" cy="${sy}" r="3.5" fill="${color}" opacity=".7"/>`;
+  });
+
+  // CS_Memória → Outputs (lines to right)
+  outputs.forEach((oc, oi) => {
+    const op = getCenter(oc);
+    const ctrl = orb.x + (op.x - orb.x) * 0.4;
+    const colors = ['#EF4444','#5B4FD9','#3B82F6','#F59E0B','#10B981'];
+    html += `<path d="M ${orb.x} ${orb.y} C ${ctrl} ${orb.y} ${ctrl} ${op.y} ${op.x - oc.offsetWidth/2} ${op.y}"
+      fill="none" stroke="${colors[oi]||'#94A3B8'}" stroke-width="1.6" stroke-opacity=".5"/>`;
+    html += `<circle cx="${op.x - oc.offsetWidth/2}" cy="${op.y}" r="3" fill="${colors[oi]||'#94A3B8'}" opacity=".7"/>`;
+  });
+
+  // Orb circle (behind the HTML card)
+  html += `<circle cx="${orb.x}" cy="${orb.y}" r="88" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/>`;
+
+  svg.innerHTML = html;
+}
+
+// Init
+window.addEventListener('load', () => setTimeout(drawNetwork, 200));
+window.addEventListener('resize', drawNetwork);
+</script>
+</body>
+</html>
