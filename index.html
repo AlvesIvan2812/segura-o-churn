@@ -639,6 +639,28 @@ nav {
   content:''; flex:1; height:1px; background:rgba(91,79,217,.1);
 }
 
+/* ── Badge pulse ── */
+@keyframes badgePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); }
+  55%     { box-shadow: 0 0 0 7px rgba(16,185,129,0); }
+}
+.nc-badge.on, .wf-badge.on { animation: badgePulse 2.6s ease-out infinite; }
+
+/* ── Slide entrance ── */
+@keyframes slideIn {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.slide.active       { animation: slideIn .32s cubic-bezier(.4,0,.2,1) both; }
+#slide0.active      { animation: none; }
+
+/* ── Status dot pulse (dot-on) ── */
+@keyframes dotGlow {
+  0%,100% { opacity:1; }
+  50%     { opacity:.45; }
+}
+.dot-on { animation: dotGlow 1.8s ease-in-out infinite; }
+
 </style>
 </head>
 <body>
@@ -1438,13 +1460,47 @@ nav {
 function showSlide(n) {
   document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('slide'+n).classList.add('active');
-  // tab index: 0→btn[0], 1→btn[1], etc.
+  const slide = document.getElementById('slide'+n);
+  slide.classList.add('active');
   const tabs = document.querySelectorAll('.tab-btn');
   if (tabs[n]) tabs[n].classList.add('active');
   window.scrollTo(0,0);
-  if (n===1) setTimeout(drawNetwork,100);
-  if (n===3) setTimeout(animateBars,200);
+  if (n===1) setTimeout(drawNetwork, 100);
+  if (n===3) setTimeout(animateBars, 200);
+  setTimeout(() => staggerCards(slide), 60);
+  if (n===1) setTimeout(() => animateKpis(slide), 320);
+}
+
+// ── Stagger card entrance ──
+function staggerCards(slide) {
+  const sel = '.info-card, .wf-desc-card, .kpi-item, .score-pill, .snap-item, .output-chip, .trigger-chip';
+  slide.querySelectorAll(sel).forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px) scale(.985)';
+    el.style.transition = 'none';
+    setTimeout(() => {
+      el.style.transition = 'opacity .38s cubic-bezier(.4,0,.2,1), transform .38s cubic-bezier(.4,0,.2,1)';
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0) scale(1)';
+    }, 55 + i * 60);
+  });
+}
+
+// ── KPI counter animation ──
+function animateKpis(slide) {
+  slide.querySelectorAll('.kpi-val').forEach(el => {
+    const raw = el.textContent.trim();
+    const num = parseFloat(raw.replace(/[^\d.]/g, ''));
+    if (isNaN(num) || raw.includes('/') || raw.includes('R$')) return;
+    const dur = 850, start = performance.now();
+    (function step(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(num * ease);
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = raw;
+    })(start);
+  });
 }
 
 // ── Calc bar animation on slide 3 ──
@@ -1478,7 +1534,7 @@ function drawNetwork() {
     { el:'nodeF4',      color:'#EF4444' },
     { el:'nodeF6',      color:'#F59E0B' },
     { el:'nodeF7',      color:'#10B981' },
-    { el:'nodeInact',   color:'#94A3B8', dash:true },
+    { el:'nodeInact',   color:'#3B82F6' },
   ];
   const outputs = wrap.querySelectorAll('.output-chip');
   const triggers = wrap.querySelectorAll('.trigger-chip');
@@ -1489,6 +1545,8 @@ function drawNetwork() {
       <stop offset="100%" stop-color="#5B4FD9" stop-opacity="0"/>
     </radialGradient>
     <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glowSm"><feGaussianBlur stdDeviation="1.5" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </defs>`;
 
@@ -1509,7 +1567,7 @@ function drawNetwork() {
     html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(91,79,217,${op.toFixed(2)})"/>`;
   }
 
-  // Trigger → nodes (dashed left arrows)
+  // Trigger → nodes (dashed + animated dot)
   triggers.forEach((tc, ti) => {
     const tp = getCenter(tc);
     const tid = ['nodeF1','nodeMonitor','nodeF4','nodeF7'][ti];
@@ -1517,12 +1575,18 @@ function drawNetwork() {
     const nel = document.getElementById(tid);
     if (!nel) return;
     const np = getCenter(nel);
-    html += `<path d="M ${tp.x+tc.offsetWidth/2} ${tp.y} C ${(tp.x+np.x)/2} ${tp.y} ${(tp.x+np.x)/2} ${np.y} ${np.x-nel.offsetWidth/2} ${np.y}"
+    const pid = `trig_${ti}`;
+    html += `<path id="${pid}" d="M ${tp.x+tc.offsetWidth/2} ${tp.y} C ${(tp.x+np.x)/2} ${tp.y} ${(tp.x+np.x)/2} ${np.y} ${np.x-nel.offsetWidth/2} ${np.y}"
       fill="none" stroke="rgba(148,163,184,.3)" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    html += `<circle r="2.8" fill="rgba(148,163,184,.85)" filter="url(#glowSm)">
+      <animateMotion dur="${3.2 + ti*0.6}s" repeatCount="indefinite" begin="${ti*0.9}s">
+        <mpath href="#${pid}"/>
+      </animateMotion>
+    </circle>`;
   });
 
-  // Nodes → CS_Memória (solid colored lines)
-  nodes.forEach(({ el, color, dash }) => {
+  // Nodes → CS_Memória (solid colored lines + flowing dots)
+  nodes.forEach(({ el, color }, idx) => {
     const nel = document.getElementById(el);
     if (!nel) return;
     const np = getCenter(nel);
@@ -1530,22 +1594,32 @@ function drawNetwork() {
     const dy = Math.abs(orb.y - np.y) < 40 ? 0 : (orb.y > np.y ? nel.offsetHeight/2 : -nel.offsetHeight/2);
     const sx = np.x + (Math.abs(dx)>Math.abs(dy) ? dx : 0);
     const sy = np.y + (Math.abs(dx)>Math.abs(dy) ? 0 : dy);
-    const dash_attr = dash ? 'stroke-dasharray="5 4"' : '';
-    html += `<path d="M ${sx} ${sy} C ${(sx+orb.x)/2} ${sy} ${(sx+orb.x)/2} ${orb.y} ${orb.x} ${orb.y}"
-      fill="none" stroke="${color}" stroke-width="${dash?1.2:1.8}" stroke-opacity="${dash?.25:.6}" ${dash_attr} filter="url(#glow)"/>`;
-
-    // Small dot at node endpoint
-    if (!dash) html += `<circle cx="${sx}" cy="${sy}" r="3.5" fill="${color}" opacity=".7"/>`;
+    const pid = `node_${el}`;
+    html += `<path id="${pid}" d="M ${sx} ${sy} C ${(sx+orb.x)/2} ${sy} ${(sx+orb.x)/2} ${orb.y} ${orb.x} ${orb.y}"
+      fill="none" stroke="${color}" stroke-width="1.8" stroke-opacity=".6" filter="url(#glow)"/>`;
+    html += `<circle cx="${sx}" cy="${sy}" r="3.5" fill="${color}" opacity=".7"/>`;
+    html += `<circle r="4" fill="${color}" opacity=".9" filter="url(#glow)">
+      <animateMotion dur="${2.2 + idx*0.5}s" repeatCount="indefinite" begin="${idx*0.38}s">
+        <mpath href="#${pid}"/>
+      </animateMotion>
+    </circle>`;
   });
 
-  // CS_Memória → Outputs (lines to right)
+  // CS_Memória → Outputs (lines + flowing dots outward)
   outputs.forEach((oc, oi) => {
     const op = getCenter(oc);
     const ctrl = orb.x + (op.x - orb.x) * 0.4;
     const colors = ['#EF4444','#5B4FD9','#3B82F6','#F59E0B','#10B981'];
-    html += `<path d="M ${orb.x} ${orb.y} C ${ctrl} ${orb.y} ${ctrl} ${op.y} ${op.x - oc.offsetWidth/2} ${op.y}"
-      fill="none" stroke="${colors[oi]||'#94A3B8'}" stroke-width="1.6" stroke-opacity=".5"/>`;
-    html += `<circle cx="${op.x - oc.offsetWidth/2}" cy="${op.y}" r="3" fill="${colors[oi]||'#94A3B8'}" opacity=".7"/>`;
+    const c = colors[oi] || '#94A3B8';
+    const pid = `out_${oi}`;
+    html += `<path id="${pid}" d="M ${orb.x} ${orb.y} C ${ctrl} ${orb.y} ${ctrl} ${op.y} ${op.x - oc.offsetWidth/2} ${op.y}"
+      fill="none" stroke="${c}" stroke-width="1.6" stroke-opacity=".5"/>`;
+    html += `<circle cx="${op.x - oc.offsetWidth/2}" cy="${op.y}" r="3" fill="${c}" opacity=".7"/>`;
+    html += `<circle r="3.5" fill="${c}" opacity=".85" filter="url(#glowSm)">
+      <animateMotion dur="${2.6 + oi*0.42}s" repeatCount="indefinite" begin="${oi*0.55}s">
+        <mpath href="#${pid}"/>
+      </animateMotion>
+    </circle>`;
   });
 
   // Orb circle (behind the HTML card)
@@ -1555,7 +1629,10 @@ function drawNetwork() {
 }
 
 // Init
-window.addEventListener('load', () => setTimeout(drawNetwork, 200));
+window.addEventListener('load', () => {
+  setTimeout(drawNetwork, 200);
+  setTimeout(() => staggerCards(document.getElementById('slide0')), 120);
+});
 window.addEventListener('resize', drawNetwork);
 </script>
 </body>
